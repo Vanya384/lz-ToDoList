@@ -2,32 +2,32 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  font-family: Arial, sans-serif;
 }
 
 body {
+  background: radial-gradient(circle, #fff8eb 0%, #f5d89e 100%);
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
-  font-family: Arial, sans-serif;
-  background: radial-gradient(circle, #fff8eb 0%, #f5d89e 100%);
-  color: #ffffff;
+  color: white;
 }
 
 .todo-container {
-  width: 95%;
-  max-width: 520px;
-  padding: 40px 30px 30px;
   background-color: #241f1e;
   border: 3px solid #1649d8;
   border-radius: 14px;
+  width: 520px;
+  max-width: 95%;
+  padding: 40px 30px 30px;
   text-align: center;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
 }
 
 h1 {
-  margin-bottom: 28px;
   font-size: 36px;
+  margin-bottom: 28px;
 }
 
 .input-section {
@@ -52,8 +52,8 @@ h1 {
   padding: 0 22px;
   font-size: 16px;
   font-weight: bold;
-  color: #ffffff;
   background-color: #2f62e8;
+  color: white;
   border: none;
   border-radius: 6px;
   cursor: pointer;
@@ -64,16 +64,16 @@ h1 {
 }
 
 h2 {
-  margin-bottom: 20px;
   font-size: 24px;
+  margin-bottom: 20px;
 }
 
 #task-list {
+  list-style: none;
   display: flex;
   flex-direction: column;
   gap: 14px;
   margin-bottom: 24px;
-  list-style: none;
 }
 
 .task-item {
@@ -137,10 +137,10 @@ h2 {
 }
 
 .divider {
-  height: 2px;
-  margin-bottom: 18px;
   border: none;
+  height: 2px;
   background-color: #1649d8;
+  margin-bottom: 18px;
 }
 
 .counter-section {
