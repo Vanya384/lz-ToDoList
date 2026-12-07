@@ -1,112 +1,101 @@
-let taskInput = document.getElementById("task-input");            
-let addButton = document.getElementById("add-button");            
-let taskList = document.getElementById("task-list");              
-let completedCount = document.getElementById("completed-count");   
-let uncompletedCount = document.getElementById("uncompleted-count"); 
+const taskInput = document.getElementById('task-input');
+const addButton = document.getElementById('add-button');
+const taskList = document.getElementById('task-list');
+const completedCountEl = document.getElementById('completed-count');
+const uncompletedCountEl = document.getElementById('uncompleted-count');
 
 let tasks = [];
 
-function upCounters() {
-    let completed = tasks.filter(task => task.completed).length;
-    let uncompleted = tasks.length - completed; //количество невыполненных равняется результату разницы всех и выполненных
-    completedCount.textContent = completed;
-    uncompletedCount.textContent = uncompleted;
+function updateCounters() {
+  const completed = tasks.filter((task) => task.completed).length;
+  completedCountEl.textContent = completed;
+  uncompletedCountEl.textContent = tasks.length - completed;
 }
 
-function doTask() {
-  taskList.innerHTML = ""; //чтобы задачи не дублировались освобождаем весь список
-  tasks.forEach(task => { //для каждой задачи из массива создаем свою разметку
-    li = document.createElement("li"); //даем тег
-    li.className = `task-item ${task.completed ? "completed" : ""}`; //класс
-    ///////////
-    leftDiv = document.createElement("div");
-    leftDiv.className = "task-left";
-    //
-    checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.className = "task-checkbox";
-    checkbox.checked = task.completed; //делаем или убираем галочку
-    checkbox.addEventListener("click", () => statusTask(task.id)); //при клике на чекбокс меняем статус галочки
-    //
-    span = document.createElement("span");
-    span.className = "task-text";
-    span.textContent = task.text; //текст задачи
-    //
-    leftDiv.appendChild(checkbox); //закидываем все в левый блок
-    leftDiv.appendChild(span);
-    ///////
-    rightDiv = document.createElement("div"); 
-    rightDiv.className = "task-actions";  
-    //
-    deleteButton = document.createElement("button");
-    deleteButton.className = "action-button";
-    deleteButton.textContent = "Delete";
-    deleteButton.addEventListener("click", () => deleteTask(task.id));//при клике удаляем задачу по id
-    //
-    editButton = document.createElement("button");
-    editButton.className = "action-button";
-    editButton.textContent = "Edit";
-    editButton.addEventListener("click", () => editTask(task.id));//при клике редактируем задачу под id
-    //
-    rightDiv.appendChild(deleteButton); //обе кнопки закидываем в правый блок
-    rightDiv.appendChild(editButton);
-    ////
-    li.appendChild(leftDiv);//левый и правый блок соединяем в один элемент
-    li.appendChild(rightDiv);
-    //////
-    taskList.appendChild(li);//добавляем полученную строку(задачу) в общий список
+function createTaskElement(task) {
+  const li = document.createElement('li');
+  li.className = `task-item ${task.completed ? 'completed' : ''}`;
+  li.dataset.id = task.id;
+
+  li.innerHTML = `
+    <div class="task-left">
+      <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''}>
+      <span class="task-text"></span>
+    </div>
+    <div class="task-actions">
+      <button class="action-button delete-button">Delete</button>
+      <button class="action-button edit-button">Edit</button>
+    </div>
+  `;
+
+  li.querySelector('.task-text').textContent = task.text;
+
+  return li;
+}
+
+function renderTasks() {
+  taskList.innerHTML = '';
+  const fragment = document.createDocumentFragment();
+
+  tasks.forEach((task) => {
+    fragment.appendChild(createTaskElement(task));
   });
 
-  upCounters();//соответсвенно меняем счётчики 
+  taskList.appendChild(fragment);
+  updateCounters();
 }
 
 function addTask() {
-  text = taskInput.value; 
+  const text = taskInput.value.trim();
+  if (!text) return;
 
-  if (text === "") { // Если поле пустое, прерываем функцию
-    return;
+  tasks.push({
+    id: Date.now(),
+    text,
+    completed: false,
+  });
+
+  taskInput.value = '';
+  renderTasks();
+}
+
+taskList.addEventListener('click', (e) => {
+  const taskItem = e.target.closest('.task-item');
+  if (!taskItem) return;
+
+  const taskId = Number(taskItem.dataset.id);
+
+  if (e.target.classList.contains('delete-button')) {
+    tasks = tasks.filter((task) => task.id !== taskId);
+    renderTasks();
   }
 
-  newTask = {
-    id: Date.now(),   // уникальный id
-    text: text,       // Текст задачи
-    completed: false  
-  };
+  if (e.target.classList.contains('edit-button')) {
+    const task = tasks.find((t) => t.id === taskId);
+    const newText = prompt('Edit task:', task.text);
 
-  tasks.push(newTask);//добавляем задачу
-  taskInput.value = "";//очищаем поле ввода после добавления задачи в список
-  doTask();
-}
-
-function statusTask(id) {
-
-    tasks = tasks.map(task =>//находим задачу с нужным айди и меняем ее статус
-        task.id === id ? { ...task, completed: !task.completed } : task
-    );
-  doTask();
-}
-
-function deleteTask(id) {
-    tasks = tasks.filter(task => task.id !== id); //оставляем в списке только те задачи,id которых не совпали с заданным
-    doTask();
-}
-
-function editTask(id) {
-    task = tasks.find(t => t.id === id);
-
-    if (!task) {//если задача не найдена
-        return;
+    if (newText?.trim()) {
+      task.text = newText.trim();
+      renderTasks();
     }
-
-    taskInput.value = task.text; 
-    taskInput.focus();//сразу открываем поле для работы с текстом задачи
-    deleteTask(id);//удаляем старую запись из списка
-}
-
-addButton.addEventListener("click", addTask);
-
-taskInput.addEventListener("keypress", (e) => {//по нажатию кнопки enter задача вводится в список
-  if (e.key === "Enter") {
-    addTask();
   }
 });
+
+taskList.addEventListener('change', (e) => {
+  if (!e.target.classList.contains('task-checkbox')) return;
+
+  const taskId = Number(e.target.closest('.task-item').dataset.id);
+  const task = tasks.find((t) => t.id === taskId);
+
+  if (task) {
+    task.completed = e.target.checked;
+    renderTasks();
+  }
+});
+
+addButton.addEventListener('click', addTask);
+taskInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') addTask();
+});
+
+renderTasks();
