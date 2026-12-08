@@ -6,6 +6,17 @@ const uncompletedCount = document.getElementById('uncompleted-count');
 
 let tasks = [];
 
+function closeAllEditing() {
+  let hasChanges = false;
+  for (let i = 0; i < tasks.length; i++) {
+    if (tasks[i].isEditing) {
+      tasks[i].isEditing = false;
+      hasChanges = true;
+    }
+  }
+  return hasChanges;
+}
+
 function updateCounters() {
   let completed = 0;
 
@@ -34,46 +45,103 @@ function renderTasks() {
     const leftDiv = document.createElement('div');
     leftDiv.className = 'task-left';
 
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.className = 'task-checkbox';
-    checkbox.checked = task.completed;
-    checkbox.onclick = function () {
-      task.completed = checkbox.checked;
-      renderTasks();
-    };
-
-    const span = document.createElement('span');
-    span.className = 'task-text';
-    span.textContent = task.text;
-
-    leftDiv.appendChild(checkbox);
-    leftDiv.appendChild(span);
-
     const actionsDiv = document.createElement('div');
     actionsDiv.className = 'task-actions';
 
-    const deleteButton = document.createElement('button');
-    deleteButton.className = 'action-button delete-button';
-    deleteButton.textContent = 'Delete';
-    deleteButton.onclick = function () {
-      tasks.splice(i, 1);
-      renderTasks();
-    };
+    if (task.isEditing) {
+      const editInput = document.createElement('input');
+      editInput.type = 'text';
+      editInput.className = 'edit-input';
+      editInput.value = task.text;
 
-    const editButton = document.createElement('button');
-    editButton.className = 'action-button edit-button';
-    editButton.textContent = 'Edit';
-    editButton.onclick = function () {
-      const newText = prompt('Edit task:', task.text);
-      if (newText !== null && newText.trim() !== '') {
-        task.text = newText.trim();
-        renderTasks();
+      const saveButton = document.createElement('button');
+      saveButton.className = 'action-button save-button';
+      saveButton.textContent = 'Save';
+
+      const cancelButton = document.createElement('button');
+      cancelButton.className = 'action-button cancel-button';
+      cancelButton.textContent = 'Cancel';
+
+      function saveEdit() {
+        const newText = editInput.value.trim();
+        if (newText !== '') {
+          task.text = newText;
+          task.isEditing = false;
+          renderTasks();
+        }
       }
-    };
 
-    actionsDiv.appendChild(deleteButton);
-    actionsDiv.appendChild(editButton);
+      saveButton.onclick = function (event) {
+        event.stopPropagation();
+        saveEdit();
+      };
+
+      cancelButton.onclick = function (event) {
+        event.stopPropagation();
+        task.isEditing = false;
+        renderTasks();
+      };
+
+      editInput.onclick = function (event) {
+        event.stopPropagation();
+      };
+
+      editInput.onkeydown = function (event) {
+        if (event.key === 'Enter') {
+          saveEdit();
+        } else if (event.key === 'Escape') {
+          task.isEditing = false;
+          renderTasks();
+        }
+      };
+
+      leftDiv.appendChild(editInput);
+      actionsDiv.appendChild(saveButton);
+      actionsDiv.appendChild(cancelButton);
+
+      setTimeout(() => editInput.focus(), 0);
+    } else {
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'task-checkbox';
+      checkbox.checked = task.completed;
+      checkbox.onclick = function (event) {
+        event.stopPropagation();
+        closeAllEditing();
+        task.completed = checkbox.checked;
+        renderTasks();
+      };
+
+      const span = document.createElement('span');
+      span.className = 'task-text';
+      span.textContent = task.text;
+
+      leftDiv.appendChild(checkbox);
+      leftDiv.appendChild(span);
+
+      const deleteButton = document.createElement('button');
+      deleteButton.className = 'action-button delete-button';
+      deleteButton.textContent = 'Delete';
+      deleteButton.onclick = function (event) {
+        event.stopPropagation();
+        closeAllEditing();
+        tasks.splice(i, 1);
+        renderTasks();
+      };
+
+      const editButton = document.createElement('button');
+      editButton.className = 'action-button edit-button';
+      editButton.textContent = 'Edit';
+      editButton.onclick = function (event) {
+        event.stopPropagation();
+        closeAllEditing();
+        task.isEditing = true;
+        renderTasks();
+      };
+
+      actionsDiv.appendChild(deleteButton);
+      actionsDiv.appendChild(editButton);
+    }
 
     li.appendChild(leftDiv);
     li.appendChild(actionsDiv);
@@ -89,21 +157,39 @@ function addTask() {
     return;
   }
 
+  closeAllEditing();
+
   tasks.push({
     text: text,
-    completed: false
+    completed: false,
+    isEditing: false
   });
 
   taskInput.value = '';
   renderTasks();
 }
 
-addButton.onclick = addTask;
+addButton.onclick = function (event) {
+  event.stopPropagation();
+  addTask();
+};
 
 taskInput.onkeydown = function (event) {
   if (event.key === 'Enter') {
     addTask();
   }
 };
+
+taskInput.onfocus = function () {
+  if (closeAllEditing()) {
+    renderTasks();
+  }
+};
+
+document.addEventListener('click', function () {
+  if (closeAllEditing()) {
+    renderTasks();
+  }
+});
 
 renderTasks();
