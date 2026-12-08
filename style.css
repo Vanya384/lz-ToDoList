@@ -147,3 +147,26 @@ h2 {
   font-size: 16px;
   color: #f3f4f6;
 }
+
+.task-left {
+  flex: 1;
+}
+
+.edit-input {
+  width: 100%;
+  padding: 6px 10px;
+  font-size: 16px;
+  color: #f3f4f6;
+  background-color: #1f242d;
+  border: 1px solid #3b82f6;
+  border-radius: 4px;
+  outline: none;
+}
+
+.save-button {
+  color: #22c55e;
+}
+
+.cancel-button {
+  color: #9ca3af;
+}
